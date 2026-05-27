@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up — Bajet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #faf9f6; --white: #fff; --border: #e0ddd8;
+      --text: #1a1a1a; --muted: #888880; --hint: #bbb8b0;
+      --accent: #b5470f; --accent-light: #f5ede8;
+    }
+    body { background: var(--bg); font-family: 'Source Sans 3', sans-serif; min-height: 100vh; display: flex; }
+    .auth-wrap { display: grid; grid-template-columns: 1fr 460px; min-height: 100vh; width: 100%; }
+    .auth-left {
+      background: #1a1a1a; padding: 52px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative;
+    }
+    .auth-left::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent); }
+    .auth-logo { font-family: 'Lora', serif; font-weight: 700; font-size: 26px; color: #fff; text-decoration: none; }
+    .auth-logo em { color: #d4884a; font-style: normal; }
+    .auth-tagline { font-family: 'Lora', serif; font-weight: 700; font-size: 42px; line-height: 1.15; color: #fff; }
+    .auth-tagline em { color: #d4884a; font-style: normal; }
+    .auth-sub { font-size: 14px; color: #666; margin-top: 14px; line-height: 1.7; }
+    .feat-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #666; }
+    .feat-dot { width: 5px; height: 5px; background: #d4884a; border-radius: 50%; flex-shrink: 0; }
+    .auth-right { background: var(--white); border-left: 1px solid var(--border); display: flex; flex-direction: column; justify-content: center; padding: 48px 44px; }
+    .auth-title { font-family: 'Lora', serif; font-weight: 700; font-size: 24px; color: var(--text); margin-bottom: 5px; }
+    .auth-desc { color: var(--muted); margin-bottom: 24px; font-size: 13px; }
+    .form-label { display: block; font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 5px; }
+    .form-input { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 9px 13px; border-radius: 6px; font-size: 14px; font-family: 'Source Sans 3', sans-serif; width: 100%; outline: none; transition: border-color 0.15s; }
+    .form-input:focus { border-color: var(--text); }
+    .form-input::placeholder { color: var(--hint); }
+    .form-group { margin-bottom: 12px; }
+    .field-error { font-size: 11px; color: var(--accent); margin-top: 4px; }
+    .btn-submit { width: 100%; padding: 11px; background: var(--text); color: var(--white); border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Lora', serif; margin-top: 6px; transition: background 0.15s; }
+    .btn-submit:hover { background: #333; }
+    .auth-footer { text-align: center; margin-top: 20px; color: var(--muted); font-size: 13px; }
+    .auth-footer a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    @media (max-width: 768px) { .auth-wrap { grid-template-columns: 1fr; } .auth-left { display: none; } .auth-right { padding: 40px 24px; } }
+  </style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-left">
+    <a href="#" class="auth-logo">ba<em>jet</em></a>
+    <div>
+      <div class="auth-tagline">Your money,<br><em>decoded.</em></div>
+      <p class="auth-sub">Stop guessing where your pay went. Bajet turns your statement into clarity.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="feat-row"><div class="feat-dot"></div>Upload any PDF bank statement</div>
+      <div class="feat-row"><div class="feat-dot"></div>Auto-categorise transactions</div>
+      <div class="feat-row"><div class="feat-dot"></div>Filter by date and category</div>
+      <div class="feat-row"><div class="feat-dot"></div>Your data stays private</div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-title">Create account</div>
+    <p class="auth-desc">Free to use. No card needed.</p>
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" class="form-input" placeholder="choose a username" required autofocus value="{{ form.username.value|default:'' }}">
+        {% if form.username.errors %}{% for e in form.username.errors %}<div class="field-error">{{ e }}</div>{% endfor %}{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-input" placeholder="you@email.com" value="{{ form.email.value|default:'' }}">
+        {% if form.email.errors %}{% for e in form.email.errors %}<div class="field-error">{{ e }}</div>{% endfor %}{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" name="password1" class="form-input" placeholder="minimum 8 characters" required>
+        {% if form.password1.errors %}{% for e in form.password1.errors %}<div class="field-error">{{ e }}</div>{% endfor %}{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm password</label>
+        <input type="password" name="password2" class="form-input" placeholder="repeat your password" required>
+        {% if form.password2.errors %}{% for e in form.password2.errors %}<div class="field-error">{{ e }}</div>{% endfor %}{% endif %}
+      </div>
+      <button type="submit" class="btn-submit">Create account</button>
+    </form>
+    <div class="auth-footer">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></div>
+  </div>
+</div>
+</body>
+</html>

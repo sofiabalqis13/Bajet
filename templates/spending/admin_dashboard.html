@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — Bajet{% endblock %}
+
+{% block extra_css %}
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.page-title { font-family: 'Lora', serif; font-weight: 700; font-size: 28px; color: var(--text); letter-spacing: -0.5px; }
+.django-link { font-size: 12px; color: var(--muted); text-decoration: none; padding: 6px 16px; border: 1px solid var(--border); border-radius: 20px; transition: all 0.15s; }
+.django-link:hover { color: var(--text); border-color: var(--border2); }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+.stat-card { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 20px 22px; border-top: 3px solid var(--border); }
+.stat-card.s1 { border-top-color: var(--accent); }
+.stat-card.s2 { border-top-color: #4a7fa5; }
+.stat-card.s3 { border-top-color: #7b6fa0; }
+.stat-card.s4 { border-top-color: var(--green); }
+.stat-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 10px; font-weight: 500; }
+.stat-val { font-family: 'Lora', serif; font-size: 36px; font-weight: 700; color: var(--text); letter-spacing: -1px; }
+.tbl-wrap { background: var(--white); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+thead { background: var(--surface); }
+th { padding: 10px 16px; text-align: left; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; font-weight: 500; border-bottom: 1px solid var(--border); }
+td { padding: 12px 16px; border-bottom: 1px solid #f0ede8; font-size: 13px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fdf8f4; }
+.badge-active { display: inline-block; padding: 3px 10px; background: var(--green-light); color: var(--green); border-radius: 3px; font-size: 11px; font-weight: 500; }
+.badge-admin { display: inline-block; padding: 3px 10px; background: var(--accent-light); color: var(--accent); border-radius: 3px; font-size: 11px; font-weight: 500; }
+.badge-inactive { display: inline-block; padding: 3px 10px; background: var(--surface); color: var(--muted); border-radius: 3px; font-size: 11px; }
+@media (max-width: 900px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .stats-grid { grid-template-columns: 1fr; } main { padding: 16px; } }
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-title">Admin dashboard</div>
+  <a href="/admin/" class="django-link">Django admin panel →</a>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card s1">
+    <div class="stat-lbl">Total users</div>
+    <div class="stat-val">{{ total_users }}</div>
+  </div>
+  <div class="stat-card s2">
+    <div class="stat-lbl">Statements uploaded</div>
+    <div class="stat-val">{{ total_statements }}</div>
+  </div>
+  <div class="stat-card s3">
+    <div class="stat-lbl">Total transactions</div>
+    <div class="stat-val">{{ total_transactions }}</div>
+  </div>
+  <div class="stat-card s4">
+    <div class="stat-lbl">Users logged in</div>
+    <div class="stat-val">{{ active_users }}</div>
+  </div>
+</div>
+
+<div class="section-title">Registered users</div>
+<div class="tbl-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:15%">Username</th>
+        <th style="width:22%">Email</th>
+        <th style="width:14%">Date joined</th>
+        <th style="width:14%">Last login</th>
+        <th style="width:12%">Transactions</th>
+        <th style="width:12%">Statements</th>
+        <th style="width:11%">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td style="font-weight:600">{{ u.username }}</td>
+        <td style="color:var(--muted)">{{ u.email|default:"—" }}</td>
+        <td style="color:var(--muted);font-size:12px">{{ u.date_joined|date:"d M Y" }}</td>
+        <td style="color:var(--muted);font-size:12px">{{ u.last_login|date:"d M Y"|default:"Never" }}</td>
+        <td style="font-family:'Lora',serif;font-weight:700">{{ u.transactions.count }}</td>
+        <td style="font-family:'Lora',serif;font-weight:700">{{ u.statements.count }}</td>
+        <td>
+          {% if u.is_superuser or u.is_staff %}
+            <span class="badge-admin">Admin</span>
+          {% elif u.is_active %}
+            <span class="badge-active">Active</span>
+          {% else %}
+            <span class="badge-inactive">Inactive</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

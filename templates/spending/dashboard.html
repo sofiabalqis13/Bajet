@@ -1,0 +1,426 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — Bajet{% endblock %}
+
+{% block extra_css %}
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.page-title { font-family: 'Lora', serif; font-weight: 700; font-size: 28px; color: var(--text); letter-spacing: -0.5px; }
+.header-actions { display: flex; gap: 8px; }
+
+.upload-strip {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.upload-strip-icon {
+  width: 36px; height: 36px;
+  background: var(--accent-light);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.upload-strip-text { flex: 1; min-width: 120px; }
+.upload-strip-main { font-family: 'Lora', serif; font-size: 14px; font-weight: 700; color: var(--text); }
+.upload-strip-sub { font-size: 11px; color: var(--hint); margin-top: 1px; }
+.file-pick-label {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--muted);
+  padding: 7px 16px;
+  border: 1px dashed var(--border2);
+  border-radius: 20px;
+  background: var(--bg);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.file-pick-label:hover { border-color: var(--text); color: var(--text); }
+#filename-display { font-size: 11px; color: var(--accent); margin-left: 4px; }
+.file-pick-input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+.filter-bar {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 20px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.fg { display: flex; flex-direction: column; gap: 4px; min-width: 130px; }
+.flbl { font-size: 10px; color: var(--hint); text-transform: uppercase; letter-spacing: 0.07em; font-weight: 500; }
+.filter-bar .form-input, .filter-bar .form-select { padding: 7px 10px; font-size: 12px; }
+.filter-actions { display: flex; gap: 8px; margin-left: auto; align-items: flex-end; }
+
+.sum-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+.sc {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 20px;
+  border-top: 3px solid var(--border);
+}
+.sc.spent { border-top-color: var(--accent); }
+.sc.credit { border-top-color: var(--green); }
+.sc.net { border-top-color: var(--text); }
+.sc-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; font-weight: 500; }
+.sc-amt { font-family: 'Lora', serif; font-size: 24px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; }
+.sc.spent .sc-amt { color: var(--accent); }
+.sc.credit .sc-amt { color: var(--green); }
+.sc-sub { font-size: 11px; color: var(--hint); margin-top: 4px; }
+
+.cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+.cc {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  border-top: 2px solid var(--border);
+  transition: border-color 0.15s;
+}
+.cc-name { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 5px; font-weight: 500; }
+.cc-amt { font-family: 'Lora', serif; font-size: 18px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+.cc-cnt { font-size: 11px; color: var(--hint); margin-top: 3px; }
+
+.tbl-wrap { background: var(--white); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 20px; }
+table { width: 100%; border-collapse: collapse; }
+thead { background: var(--surface); }
+th { padding: 10px 16px; text-align: left; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; font-weight: 500; border-bottom: 1px solid var(--border); }
+td { padding: 11px 16px; border-bottom: 1px solid #f0ede8; font-size: 13px; color: var(--text); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fdf8f4; }
+.td-date { color: var(--hint); font-size: 11px; white-space: nowrap; }
+.td-amt { font-family: 'Lora', serif; font-weight: 700; text-align: right; white-space: nowrap; }
+.td-amt.credit { color: var(--green); }
+.td-amt.credit::before { content: '+'; }
+.cat-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 10px; background: var(--surface); color: var(--muted); }
+.src-text { font-size: 11px; color: var(--hint); }
+.del-btn { background: none; border: none; color: var(--hint); cursor: pointer; font-size: 15px; padding: 2px 4px; border-radius: 3px; line-height: 1; }
+.del-btn:hover { color: var(--accent); background: var(--accent-light); }
+
+.cat-select-inline {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-family: 'Source Sans 3', sans-serif;
+  outline: none;
+  cursor: pointer;
+}
+.cat-select-inline:focus { border-color: var(--text); }
+
+.empty-state { text-align: center; padding: 56px 32px; color: var(--hint); }
+.empty-icon { font-size: 36px; margin-bottom: 14px; }
+.empty-title { font-family: 'Lora', serif; font-size: 18px; color: var(--muted); margin-bottom: 8px; }
+.empty-desc { font-size: 13px; line-height: 1.7; color: var(--hint); }
+
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(26,26,26,0.5);
+  z-index: 200; align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 28px;
+  width: 100%; max-width: 440px;
+  position: relative;
+}
+.modal-title { font-family: 'Lora', serif; font-weight: 700; font-size: 20px; color: var(--text); margin-bottom: 20px; }
+.modal-close { position: absolute; top: 18px; right: 18px; background: none; border: none; color: var(--hint); font-size: 18px; cursor: pointer; line-height: 1; }
+.modal-close:hover { color: var(--text); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.checkbox-row { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; margin-top: 4px; }
+.form-checkbox { width: 15px; height: 15px; cursor: pointer; accent-color: var(--text); }
+.modal-actions { display: flex; gap: 8px; margin-top: 20px; justify-content: flex-end; }
+
+@media (max-width: 900px) {
+  .sum-grid { grid-template-columns: 1fr; }
+  .cat-grid { grid-template-columns: 1fr 1fr; }
+  .filter-bar { flex-direction: column; align-items: stretch; }
+  .filter-actions { margin-left: 0; }
+}
+@media (max-width: 600px) {
+  main { padding: 16px; }
+  .cat-grid { grid-template-columns: 1fr; }
+  .page-title { font-size: 22px; }
+  .td-date, .src-text { display: none; }
+}
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="page-title">Spending overview</div>
+  <div class="header-actions">
+    <button class="btn" onclick="document.getElementById('addModal').classList.add('open')">+ Add</button>
+    <form method="POST" action="{% url 'spending:clear_all' %}" style="margin:0"
+      onsubmit="return confirm('Clear ALL transactions? This cannot be undone.')">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Clear all</button>
+    </form>
+  </div>
+</div>
+
+<form method="POST" action="{% url 'spending:upload' %}" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="upload-strip">
+    <div class="upload-strip-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b5470f" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    </div>
+    <div class="upload-strip-text">
+      <div class="upload-strip-main">Upload bank statement</div>
+      <div class="upload-strip-sub">PDF or image (JPG, PNG) — Ensure the document isn't encrypted.</div>
+    </div>
+    <label class="file-pick-label">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>
+      Choose file
+      <input type="file" name="file" class="file-pick-input" accept=".pdf,.jpg,.jpeg,.png,.bmp,.tiff,.webp" id="pdfInput" required>
+    </label>
+    <span id="filename-display"></span>
+    <div style="display:flex;flex-direction:column;gap:4px;min-width:150px">
+      <div class="flbl">Bank / source</div>
+      <select name="source" class="form-select" style="padding:7px 10px;font-size:12px">
+         <option value="cimb">CIMB Bank</option>
+         <option value="bsn">BSN</option>
+      </select>
+    </div>
+   <button type="submit" class="btn btn-primary" id="uploadBtn" disabled style="opacity:0.5;cursor:not-allowed">Upload</button>
+  </div>
+</form>
+
+<form method="GET">
+  <div class="filter-bar">
+    <div class="fg">
+      <div class="flbl">From</div>
+      <input type="date" name="start_date" class="form-input" value="{{ filter_form.start_date.value|default:'' }}">
+    </div>
+    <div class="fg">
+      <div class="flbl">To</div>
+      <input type="date" name="end_date" class="form-input" value="{{ filter_form.end_date.value|default:'' }}">
+    </div>
+    <div class="fg">
+      <div class="flbl">Category</div>
+      <select name="category" class="form-select">
+        <option value="">All categories</option>
+        {% for code, label in category_choices %}
+        <option value="{{ code }}" {% if filter_form.category.value == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">Apply</button>
+      <a href="{% url 'spending:dashboard' %}" class="btn">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="sum-grid">
+  <div class="sc spent">
+    <div class="sc-lbl">Total spent</div>
+    <div class="sc-amt">RM {{ total_spent|floatformat:2 }}</div>
+    <div class="sc-sub">{{ transaction_count }} transaction{{ transaction_count|pluralize }}</div>
+  </div>
+  <div class="sc credit">
+    <div class="sc-lbl">Credits & refunds</div>
+    <div class="sc-amt">RM {{ total_credits|floatformat:2 }}</div>
+    <div class="sc-sub">returned to you</div>
+  </div>
+  <div class="sc net">
+    <div class="sc-lbl">Net spending</div>
+    <div class="sc-amt">RM {{ net_spending|floatformat:2 }}</div>
+    <div class="sc-sub">spent minus credits</div>
+  </div>
+</div>
+
+{% if statements %}
+<div class="tbl-wrap" style="margin-bottom:14px">
+  <table>
+    <thead>
+      <tr>
+        <th>Uploaded file</th>
+        <th>Bank</th>
+        <th>Date uploaded</th>
+        <th>Transactions</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in statements %}
+      <tr>
+        <td style="font-weight:600">{{ s.file.name|cut:"uploads/" }}</td>
+        <td style="color:var(--muted)">{{ s.get_source_display }}</td>
+        <td style="color:var(--muted);font-size:12px">{{ s.uploaded_at|date:"d M Y, H:i" }}</td>
+        <td style="font-family:'Lora',serif;font-weight:700">{{ s.transactions.count }}</td>
+        <td>
+          <form method="POST" action="{% url 'spending:delete_statement' s.pk %}" style="margin:0">
+            {% csrf_token %}
+            <button type="submit" class="del-btn" onclick="return confirm('Delete this statement and all its transactions?')">×</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if category_data %}
+<div class="section-title">By category</div>
+<div class="cat-grid">
+  {% for cat in category_data %}
+  <div class="cc" style="border-top-color:
+    {% if cat.code == 'food_dining' %}#d4884a
+    {% elif cat.code == 'transportation' %}#4a7fa5
+    {% elif cat.code == 'shopping' %}#7b6fa0
+    {% elif cat.code == 'entertainment' %}#4a7fa5
+    {% elif cat.code == 'subscriptions' %}#888
+    {% elif cat.code == 'bills_utilities' %}#6b8068
+    {% elif cat.code == 'health' %}#2d7a4f
+    {% elif cat.code == 'travel' %}#a07040
+    {% elif cat.code == 'home_garden' %}#5a7a50
+    {% elif cat.code == 'credits_refunds' %}#2d7a4f
+    {% elif cat.code == 'charity' %}#7a506a
+    {% else %}#c8c4bd{% endif %}">
+    <div class="cc-name">{{ cat.label }}</div>
+    <div class="cc-amt">RM {{ cat.total|floatformat:2 }}</div>
+    <div class="cc-cnt">{{ cat.count }} transaction{{ cat.count|pluralize }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="section-title">Transactions ({{ transaction_count }})</div>
+<div class="tbl-wrap">
+  {% if transactions %}
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Description</th>
+        <th>Category</th>
+        <th>Source</th>
+        <th style="text-align:right">Amount</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in transactions %}
+      <tr>
+        <td class="td-date">{{ t.date|date:"d M Y" }}</td>
+        <td style="max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="{{ t.description }}">{{ t.description }}</td>
+        <td>
+          <select class="cat-select-inline" onchange="updateCategory({{ t.pk }}, this.value)">
+            {% for code, label in category_choices %}
+            <option value="{{ code }}" {% if t.category == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </td>
+        <td><span class="src-text">{{ t.get_source_display }}</span></td>
+        <td class="td-amt {% if t.is_credit %}credit{% endif %}">RM {{ t.amount|floatformat:2 }}</td>
+        <td>
+          <form method="POST" action="{% url 'spending:delete_transaction' t.pk %}" style="margin:0">
+            {% csrf_token %}
+            <button type="submit" class="del-btn" onclick="return confirm('Delete this transaction?')">×</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">—</div>
+    <div class="empty-title">No transactions yet</div>
+    <div class="empty-desc">Upload a PDF bank statement above,<br>or add transactions manually using the Add button.</div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('addModal').classList.remove('open')">×</button>
+    <div class="modal-title">Add transaction</div>
+    <form method="POST" action="{% url 'spending:add_transaction' %}">
+      {% csrf_token %}
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input type="date" name="date" class="form-input" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Amount (RM)</label>
+          <input type="number" name="amount" class="form-input" step="0.01" min="0.01" placeholder="0.00" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input type="text" name="description" class="form-input" placeholder="e.g. Grab Food" required>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select name="category" class="form-select">
+            {% for code, label in category_choices %}
+            <option value="{{ code }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Source</label>
+          <select name="source" class="form-select">
+            <option value="bank_transfer">Bank Transfer</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" name="is_credit" class="form-checkbox" id="isCreditCheck">
+        <label for="isCreditCheck">This is a refund or credit</label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="document.getElementById('addModal').classList.remove('open')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add transaction</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('pdfInput').addEventListener('change', function() {
+  const btn = document.getElementById('uploadBtn');
+  if (this.files[0]) {
+    document.getElementById('filename-display').textContent = this.files[0].name;
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.style.cursor = 'pointer';
+  } else {
+    document.getElementById('filename-display').textContent = '';
+    btn.disabled = true;
+    btn.style.opacity = '0.5';
+    btn.style.cursor = 'not-allowed';
+  }
+});
+function updateCategory(id, category) {
+  fetch('/spending/category/' + id + '/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRFToken': '{{ csrf_token }}' },
+    body: 'category=' + category
+  });
+}
+document.getElementById('addModal').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.remove('open');
+});
+</script>
+{% endblock %}

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Bajet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #faf9f6; --white: #fff; --border: #e0ddd8;
+      --text: #1a1a1a; --muted: #888880; --hint: #bbb8b0;
+      --accent: #b5470f; --accent-light: #f5ede8;
+    }
+    body { background: var(--bg); font-family: 'Source Sans 3', sans-serif; min-height: 100vh; display: flex; }
+    .auth-wrap { display: grid; grid-template-columns: 1fr 420px; min-height: 100vh; width: 100%; }
+    .auth-left {
+      background: #1a1a1a; padding: 52px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden;
+    }
+    .auth-left::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent); }
+    .auth-logo { font-family: 'Lora', serif; font-weight: 700; font-size: 26px; color: #fff; text-decoration: none; }
+    .auth-logo em { color: #d4884a; font-style: normal; }
+    .auth-tagline { font-family: 'Lora', serif; font-weight: 700; font-size: 44px; line-height: 1.15; color: #fff; }
+    .auth-tagline em { color: #d4884a; font-style: normal; }
+    .auth-sub { font-size: 14px; color: #666; margin-top: 14px; line-height: 1.7; }
+    .stat-num { font-family: 'Lora', serif; font-size: 24px; color: #d4884a; font-weight: 700; }
+    .stat-lbl { font-size: 11px; color: #555; margin-top: 2px; }
+    .auth-right { background: var(--white); border-left: 1px solid var(--border); display: flex; flex-direction: column; justify-content: center; padding: 52px 44px; }
+    .auth-title { font-family: 'Lora', serif; font-weight: 700; font-size: 26px; color: var(--text); margin-bottom: 6px; }
+    .auth-desc { color: var(--muted); margin-bottom: 28px; font-size: 13px; }
+    .form-label { display: block; font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 5px; }
+    .form-input { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 13px; border-radius: 6px; font-size: 14px; font-family: 'Source Sans 3', sans-serif; width: 100%; outline: none; transition: border-color 0.15s; }
+    .form-input:focus { border-color: var(--text); }
+    .form-input::placeholder { color: var(--hint); }
+    .form-group { margin-bottom: 14px; }
+    .btn-submit { width: 100%; padding: 11px; background: var(--text); color: var(--white); border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'Lora', serif; margin-top: 6px; transition: background 0.15s; }
+    .btn-submit:hover { background: #333; }
+    .auth-footer { text-align: center; margin-top: 22px; color: var(--muted); font-size: 13px; }
+    .auth-footer a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .error-item { background: var(--accent-light); border: 1px solid #e8b8a0; color: var(--accent); padding: 8px 12px; border-radius: 6px; font-size: 12px; margin-bottom: 10px; }
+    @media (max-width: 768px) { .auth-wrap { grid-template-columns: 1fr; } .auth-left { display: none; } .auth-right { padding: 40px 24px; } }
+  </style>
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-left">
+    <a href="#" class="auth-logo">ba<em>jet</em></a>
+    <div>
+      <div class="auth-tagline">Know where<br>your money<br><em>actually goes.</em></div>
+      <p class="auth-sub">Upload your bank statement and get instant clarity on every ringgit spent.</p>
+    </div>
+    <div style="display:flex;gap:32px">
+      <div><div class="stat-num">PDF</div><div class="stat-lbl">Statement import</div></div>
+      <div><div class="stat-num">12+</div><div class="stat-lbl">Auto-categories</div></div>
+      <div><div class="stat-num">0 ads</div><div class="stat-lbl">Privacy first</div></div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-title">Welcome back</div>
+    <p class="auth-desc">Sign in to view your spending.</p>
+    {% if form.non_field_errors %}
+      {% for error in form.non_field_errors %}<div class="error-item">{{ error }}</div>{% endfor %}
+    {% endif %}
+    <form method="POST">
+      {% csrf_token %}
+      <div class="form-group"><label class="form-label">Username</label><input type="text" name="username" class="form-input" placeholder="your username" required autofocus></div>
+      <div class="form-group"><label class="form-label">Password</label><input type="password" name="password" class="form-input" placeholder="••••••••" required></div>
+      <button type="submit" class="btn-submit">Sign in</button>
+    </form>
+    <div class="auth-footer">No account yet? <a href="{% url 'accounts:signup' %}">Create one</a></div>
+  </div>
+</div>
+</body>
+</html>

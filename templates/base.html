@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Bajet{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #faf9f6;
+      --white: #ffffff;
+      --border: #e0ddd8;
+      --border2: #c8c4bd;
+      --text: #1a1a1a;
+      --muted: #888880;
+      --hint: #bbb8b0;
+      --accent: #b5470f;
+      --accent-light: #f5ede8;
+      --green: #2d7a4f;
+      --green-light: #e8f5ee;
+      --surface: #f5f2ee;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      height: 56px;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-logo {
+      font-family: 'Lora', serif;
+      font-weight: 700;
+      font-size: 22px;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+    .nav-logo em { color: var(--accent); font-style: normal; }
+    .nav-right { display: flex; align-items: center; gap: 8px; }
+    .nav-user { font-size: 13px; color: var(--muted); margin-right: 4px; }
+    .nav-link {
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 5px 14px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: transparent;
+      cursor: pointer;
+      font-family: 'Source Sans 3', sans-serif;
+      transition: all 0.15s;
+    }
+    .nav-link:hover { border-color: var(--border2); color: var(--text); }
+    .nav-link.danger { color: var(--accent); border-color: var(--accent-light); }
+    .nav-link.danger:hover { background: var(--accent-light); }
+    .messages-container { padding: 12px 32px 0; }
+    .message {
+      padding: 10px 16px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      border: 1px solid;
+      transition: opacity 0.5s;
+    }
+    .message.success { background: var(--green-light); border-color: #a8d5b8; color: var(--green); }
+    .message.warning { background: #fef9e7; border-color: #f5d87a; color: #7a6000; }
+    .message.error { background: var(--accent-light); border-color: #e8b8a0; color: var(--accent); }
+    main { padding: 28px 32px; max-width: 1300px; margin: 0 auto; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 18px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      transition: all 0.15s;
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--white);
+      color: var(--muted);
+    }
+    .btn:hover { border-color: var(--border2); color: var(--text); }
+    .btn-primary { background: var(--text); color: var(--white); border-color: var(--text); }
+    .btn-primary:hover { background: #333; border-color: #333; color: var(--white); }
+    .btn-danger { color: var(--accent); border-color: var(--accent-light); background: var(--white); }
+    .btn-danger:hover { background: var(--accent-light); }
+    .form-input, .form-select {
+      background: var(--white);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: 'Source Sans 3', sans-serif;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-input:focus, .form-select:focus { border-color: var(--text); }
+    .form-input::placeholder { color: var(--hint); }
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 5px;
+    }
+    .form-group { margin-bottom: 14px; }
+    .section-title {
+      font-family: 'Lora', serif;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: 0.01em;
+    }
+    {% block extra_css %}{% endblock %}
+  </style>
+</head>
+<body>
+{% if user.is_authenticated %}
+<nav>
+  <a href="{% url 'spending:dashboard' %}" class="nav-logo">ba<em>jet</em></a>
+  <div class="nav-right">
+    <span class="nav-user">{{ user.username }}</span>
+    <form method="POST" action="{% url 'accounts:logout' %}" style="margin:0">
+      {% csrf_token %}
+      <button type="submit" class="nav-link danger">Log out</button>
+    </form>
+  </div>
+</nav>
+{% endif %}
+{% if messages %}
+<div class="messages-container" id="messagesContainer">
+  {% for message in messages %}
+  <div class="message {{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+<main>{% block content %}{% endblock %}</main>
+{% block extra_js %}{% endblock %}
+<script>
+  setTimeout(function() {
+    var el = document.getElementById('messagesContainer');
+    if (el) {
+      el.style.transition = 'opacity 0.5s';
+      el.style.opacity = '0';
+      setTimeout(function() { el.style.display = 'none'; }, 500);
+    }
+  }, 3000);
+</script>
+</body>
+</html>
